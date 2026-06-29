@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Team;
+
+class TeamController extends Controller
+{
+    public function index()
+    {
+        $teams = Team::orderBy('created_at', 'desc')->paginate(10);
+        return view('admin.teams.index', compact('teams'));
+    }
+
+    public function show(Team $team)
+    {
+        return view('admin.teams.show', compact('team'));
+    }
+
+    public function update(Request $request, Team $team)
+    {
+        $request->validate([
+            'status' => 'required|in:Menunggu Verifikasi,Diterima,Ditolak'
+        ]);
+        
+        $team->update(['status' => $request->status]);
+        
+        return back()->with('success', 'Status tim berhasil diperbarui.');
+    }
+}
