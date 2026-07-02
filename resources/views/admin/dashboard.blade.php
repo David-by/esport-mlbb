@@ -15,7 +15,11 @@
             </span>
         </div>
         <div class="text-3xl font-bold text-white">{{ $totalTeams }}</div>
-        <div class="text-sm text-green-500 mt-2">{{ $verifiedTeams }} Terverifikasi</div>
+        <div class="flex gap-2 mt-2 text-xs">
+            <span class="text-green-500">{{ $verifiedTeams }} Terverifikasi</span>
+            <span class="text-yellow-500">{{ $pendingTeams }} Pending</span>
+            <span class="text-red-500">{{ $rejectedTeams }} Ditolak</span>
+        </div>
     </div>
     
     <div class="bg-gray-800 rounded-lg p-6 shadow-md border border-gray-700">
@@ -53,7 +57,7 @@
 </div>
 
 <div class="bg-gray-800 rounded-lg shadow-md border border-gray-700 p-6">
-    <h3 class="text-lg font-bold text-white mb-4">Statistik Pendaftaran Tim</h3>
+    <h3 class="text-lg font-bold text-white mb-4">Statistik Pendaftaran Tim (7 Hari Terakhir)</h3>
     <div class="h-80">
         <canvas id="registrationChart"></canvas>
     </div>
@@ -87,7 +91,7 @@
                 y: {
                     beginAtZero: true,
                     grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                    ticks: { color: '#9CA3AF', stepSize: 5 }
+                    ticks: { color: '#9CA3AF', stepSize: 1 }
                 },
                 x: {
                     grid: { color: 'rgba(255, 255, 255, 0.1)' },

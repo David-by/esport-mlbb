@@ -10,7 +10,8 @@ class TournamentMatch extends Model
     use HasFactory;
 
     protected $fillable = [
-        'team_a_id', 'team_b_id', 'match_date', 'match_time', 'round', 'status', 'winner_team_id'
+        'team_a_id', 'team_b_id', 'match_date', 'match_time', 'round', 'status',
+        'winner_team_id', 'team_a_score', 'team_b_score'
     ];
 
     public function teamA()

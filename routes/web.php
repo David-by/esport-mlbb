@@ -21,6 +21,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::resource('payments', App\Http\Controllers\Admin\PaymentController::class);
     Route::resource('announcements', App\Http\Controllers\Admin\AnnouncementController::class);
     Route::resource('settings', App\Http\Controllers\Admin\SettingController::class);
+    Route::get('/bracket', [App\Http\Controllers\Admin\BracketController::class, 'index'])->name('bracket');
 });
 
 Route::middleware('auth')->group(function () {

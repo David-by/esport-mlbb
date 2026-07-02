@@ -16,22 +16,28 @@
 </div>
 @endif
 
+@php
+    $settings = \App\Models\TournamentSetting::find(1);
+    $fee = $settings ? $settings->registration_fee : 150000;
+    $paymentInfo = $settings && $settings->payment_info ? json_decode($settings->payment_info, true) : [
+        ['bank' => 'BCA', 'account' => '8210 3456 789', 'holder' => 'Panitia Esport MLBB'],
+        ['bank' => 'GoPay / DANA', 'account' => '0812 3456 7890', 'holder' => 'Panitia Esport MLBB']
+    ];
+@endphp
+
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <div class="lg:col-span-1">
         <div class="bg-gray-800 rounded-lg shadow-md border border-gray-700 p-6 mb-6">
             <h3 class="text-lg font-bold text-white mb-4">Informasi Rekening</h3>
-            <p class="text-sm text-gray-400 mb-4">Silakan transfer biaya pendaftaran (Rp. 150.000) ke salah satu rekening berikut:</p>
+            <p class="text-sm text-gray-400 mb-4">Silakan transfer biaya pendaftaran (Rp. {{ number_format($fee, 0, ',', '.') }}) ke salah satu rekening berikut:</p>
             <div class="space-y-4">
+                @foreach($paymentInfo as $account)
                 <div class="p-4 bg-gray-900 rounded-lg border border-gray-700">
-                    <span class="block text-xs text-gray-500 uppercase">Bank BCA</span>
-                    <strong class="block text-lg text-white">8210 3456 789</strong>
-                    <span class="block text-sm text-gray-400">a.n. Panitia Esport MLBB</span>
+                    <span class="block text-xs text-gray-500 uppercase">{{ $account['bank'] }}</span>
+                    <strong class="block text-lg text-white">{{ $account['account'] }}</strong>
+                    <span class="block text-sm text-gray-400">a.n. {{ $account['holder'] }}</span>
                 </div>
-                <div class="p-4 bg-gray-900 rounded-lg border border-gray-700">
-                    <span class="block text-xs text-gray-500 uppercase">GoPay / DANA</span>
-                    <strong class="block text-lg text-white">0812 3456 7890</strong>
-                    <span class="block text-sm text-gray-400">a.n. Panitia Esport MLBB</span>
-                </div>
+                @endforeach
             </div>
         </div>
 
@@ -43,9 +49,9 @@
                 <div>
                     <label for="payment_method" class="block mb-2 text-sm font-medium text-white">Metode Pembayaran</label>
                     <select id="payment_method" name="payment_method" class="bg-gray-900 border border-gray-700 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required>
-                        <option value="Transfer BCA">Transfer BCA</option>
-                        <option value="GoPay">GoPay</option>
-                        <option value="DANA">DANA</option>
+                        @foreach($paymentInfo as $account)
+                        <option value="{{ $account['bank'] }}">{{ $account['bank'] }}</option>
+                        @endforeach
                         <option value="OVO">OVO</option>
                         <option value="Lainnya">Lainnya</option>
                     </select>
@@ -56,11 +62,14 @@
                 </div>
                 <div>
                     <label for="amount" class="block mb-2 text-sm font-medium text-white">Jumlah (Rp)</label>
-                    <input type="number" id="amount" name="amount" value="150000" class="bg-gray-900 border border-gray-700 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required>
+                    <input type="number" id="amount" name="amount" value="{{ $fee }}" class="bg-gray-900 border border-gray-700 text-white text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5" required>
                 </div>
                 <div>
                     <label class="block mb-2 text-sm font-medium text-white" for="proof_image">Foto Bukti Transfer</label>
-                    <input class="block w-full text-sm text-gray-400 border border-gray-700 rounded-lg cursor-pointer bg-gray-900 focus:outline-none" aria-describedby="proof_help" id="proof_image" name="proof_image" type="file" accept="image/jpeg, image/png, image/jpg" required>
+                    <input class="block w-full text-sm text-gray-400 border border-gray-700 rounded-lg cursor-pointer bg-gray-900 focus:outline-none" aria-describedby="proof_help" id="proof_image" name="proof_image" type="file" accept="image/jpeg, image/png, image/jpg" required onchange="previewImage(event)">
+                    <div id="image-preview" class="mt-2 hidden">
+                        <img class="max-h-40 rounded-lg object-cover" alt="Preview">
+                    </div>
                 </div>
                 <button type="submit" class="w-full text-white bg-blue-600 hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Upload Bukti</button>
             </form>
@@ -120,4 +129,16 @@
         </div>
     </div>
 </div>
+
+<script>
+function previewImage(event) {
+    const preview = document.getElementById('image-preview');
+    const img = preview.querySelector('img');
+    const file = event.target.files[0];
+    if (file) {
+        img.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+    }
+}
+</script>
 @endsection

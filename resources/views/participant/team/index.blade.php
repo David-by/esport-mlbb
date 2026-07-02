@@ -33,7 +33,46 @@
                 <span class="text-sm text-gray-400">{{ $team->city }}</span>
                 <div class="mt-4 flex justify-center space-x-3">
                     <a href="{{ route('team.edit', $team->id) }}" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:ring-4 focus:outline-none focus:ring-blue-800">Edit Profil</a>
+                    <button type="button" onclick="confirmDelete({{ $team->id }})" class="inline-flex items-center px-4 py-2 text-sm font-medium text-center text-white bg-red-600 rounded-lg hover:bg-red-700 focus:ring-4 focus:outline-none focus:ring-red-800">Hapus Tim</button>
+                    <form id="delete-form-{{ $team->id }}" action="{{ route('team.destroy', $team->id) }}" method="POST" class="hidden">
+                        @csrf
+                        @method('DELETE')
+                    </form>
                 </div>
+                <script>
+                function confirmDelete(id) {
+                    Swal.fire({
+                        title: 'Hapus Tim?',
+                        text: 'Semua data anggota tim dan pembayaran akan ikut terhapus!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Ya, Hapus!',
+                        cancelButtonText: 'Batal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('delete-form-' + id).submit();
+                        }
+                    });
+                }
+                function confirmDeleteMember(btn) {
+                    Swal.fire({
+                        title: 'Hapus Pemain?',
+                        text: 'Pemain akan dikeluarkan dari tim!',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#3085d6',
+                        confirmButtonText: 'Ya, Hapus!',
+                        cancelButtonText: 'Batal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            btn.closest('form').submit();
+                        }
+                    });
+                }
+                </script>
             </div>
             <div class="p-6">
                 <dl class="max-w-md text-gray-900 divide-y divide-gray-200 dark:text-white dark:divide-gray-700">
@@ -86,10 +125,10 @@
                                 <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded dark:bg-blue-900 dark:text-blue-300">{{ $member->role }}</span>
                             </td>
                             <td class="px-6 py-4">
-                                <form action="{{ route('team-members.destroy', $member->id) }}" method="POST" onsubmit="return confirm('Hapus pemain ini?');">
+                                <form action="{{ route('team-members.destroy', $member->id) }}" method="POST" class="delete-form">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="font-medium text-red-600 dark:text-red-500 hover:underline">Hapus</button>
+                                    <button type="button" onclick="confirmDeleteMember(this)" class="font-medium text-red-600 dark:text-red-500 hover:underline">Hapus</button>
                                 </form>
                             </td>
                         </tr>

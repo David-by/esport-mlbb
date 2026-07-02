@@ -18,15 +18,26 @@ class DashboardController extends Controller
         $pendingPayments = Payment::where('status', 'Menunggu Verifikasi')->count();
         $totalMatches = TournamentMatch::count();
         $totalAnnouncements = Announcement::count();
+        $rejectedTeams = Team::where('status', 'Ditolak')->count();
+        $pendingTeams = Team::where('status', 'Menunggu Verifikasi')->count();
 
-        // Data for charts
+        // Real chart data - last 7 days registrations
+        $chartLabels = [];
+        $chartData = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->format('Y-m-d');
+            $chartLabels[] = now()->subDays($i)->format('D, d M');
+            $chartData[] = Team::whereDate('created_at', $date)->count();
+        }
+
         $chartData = [
-            'labels' => ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'],
-            'data' => [12, 19, 3, 5, 2, 3, 10]
+            'labels' => $chartLabels,
+            'data' => $chartData
         ];
 
         return view('admin.dashboard', compact(
-            'totalTeams', 'verifiedTeams', 'pendingPayments', 'totalMatches', 'totalAnnouncements', 'chartData'
+            'totalTeams', 'verifiedTeams', 'pendingPayments', 'totalMatches',
+            'totalAnnouncements', 'rejectedTeams', 'pendingTeams', 'chartData'
         ));
     }
 }

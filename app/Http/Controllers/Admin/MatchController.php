@@ -30,6 +30,33 @@ class MatchController extends Controller
         return back()->with('success', 'Jadwal pertandingan berhasil ditambahkan.');
     }
 
+    public function edit(TournamentMatch $match)
+    {
+        $teams = Team::where('status', 'Diterima')->get();
+        return response()->json([
+            'match' => $match->load(['teamA', 'teamB']),
+            'teams' => $teams
+        ]);
+    }
+
+    public function update(Request $request, TournamentMatch $match)
+    {
+        $request->validate([
+            'round' => 'required|string|max:255',
+            'team_a_id' => 'required|exists:teams,id',
+            'team_b_id' => 'required|exists:teams,id|different:team_a_id',
+            'match_date' => 'required|date',
+            'match_time' => 'required',
+            'status' => 'required|in:Belum Dimulai,Sedang Berlangsung,Selesai',
+            'team_a_score' => 'nullable|integer|min:0',
+            'team_b_score' => 'nullable|integer|min:0',
+            'winner_team_id' => 'nullable|exists:teams,id'
+        ]);
+
+        $match->update($request->all());
+        return back()->with('success', 'Jadwal pertandingan berhasil diperbarui.');
+    }
+
     public function destroy(TournamentMatch $match)
     {
         $match->delete();

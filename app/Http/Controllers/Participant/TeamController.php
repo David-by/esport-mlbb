@@ -75,4 +75,11 @@ class TeamController extends Controller
 
         return redirect()->route('team.index')->with('success', 'Profil tim berhasil diperbarui!');
     }
+
+    public function destroy(Team $team)
+    {
+        if ($team->user_id !== auth()->id()) abort(403);
+        $team->delete();
+        return redirect()->route('team.index')->with('success', 'Tim berhasil dihapus.');
+    }
 }

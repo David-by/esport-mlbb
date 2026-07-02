@@ -26,6 +26,23 @@ class AnnouncementController extends Controller
         return back()->with('success', 'Pengumuman berhasil ditambahkan.');
     }
 
+    public function edit(Announcement $announcement)
+    {
+        return response()->json($announcement);
+    }
+
+    public function update(Request $request, Announcement $announcement)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'content' => 'required|string',
+            'publish_date' => 'required|date'
+        ]);
+
+        $announcement->update($request->all());
+        return back()->with('success', 'Pengumuman berhasil diperbarui.');
+    }
+
     public function destroy(Announcement $announcement)
     {
         $announcement->delete();

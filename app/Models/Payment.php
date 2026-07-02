@@ -10,7 +10,7 @@ class Payment extends Model
     use HasFactory;
 
     protected $fillable = [
-        'team_id', 'sender_name', 'bank_name', 'amount', 'proof_image', 'status', 'admin_note'
+        'team_id', 'sender_name', 'payment_method', 'amount', 'proof_image', 'status', 'admin_note'
     ];
 
     public function team()

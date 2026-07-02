@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sistem Pendaftaran Esport MLBB</title>
+    <link rel="icon" type="image/png" href="{{ asset('MLBB CUP LOGO.png') }}">
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -26,6 +27,7 @@
         .hero-pattern {
             background-image: radial-gradient(circle at center, rgba(59, 130, 246, 0.15) 0%, rgba(15, 23, 42, 1) 100%);
         }
+        .mobile-menu { transition: all 0.3s ease; }
     </style>
 </head>
 <body class="antialiased overflow-x-hidden">
@@ -34,9 +36,16 @@
     <nav class="fixed w-full z-50 bg-esport-dark/80 backdrop-blur-md border-b border-esport-blue/30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
-                <div class="flex-shrink-0">
+                <div class="flex-shrink-0 flex items-center">
+                    <img src="{{ asset('MLBB CUP LOGO.png') }}" class="h-10 w-10 mr-2 object-cover" alt="Logo">
                     <span class="text-2xl font-bold esport-font text-white">MLBB<span class="text-esport-blue">CUP</span></span>
                 </div>
+                <!-- Mobile menu button -->
+                <button id="mobile-menu-btn" class="md:hidden text-gray-300 hover:text-white focus:outline-none" onclick="toggleMobileMenu()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
                 <div class="hidden md:block">
                     <div class="ml-10 flex items-baseline space-x-8">
                         <a href="#about" class="text-gray-300 hover:text-esport-blue px-3 py-2 rounded-md text-sm font-medium transition-colors">Tentang</a>
@@ -61,6 +70,22 @@
         </div>
     </nav>
 
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed top-20 left-0 right-0 z-40 bg-gray-900/95 backdrop-blur-md border-b border-gray-800 hidden md:hidden">
+        <div class="px-4 py-4 space-y-3">
+            <a href="#about" onclick="toggleMobileMenu()" class="block text-gray-300 hover:text-esport-blue py-2 text-sm font-medium transition-colors">Tentang</a>
+            <a href="#prizes" onclick="toggleMobileMenu()" class="block text-gray-300 hover:text-esport-purple py-2 text-sm font-medium transition-colors">Hadiah</a>
+            <a href="#timeline" onclick="toggleMobileMenu()" class="block text-gray-300 hover:text-esport-blue py-2 text-sm font-medium transition-colors">Timeline</a>
+            <a href="#faq" onclick="toggleMobileMenu()" class="block text-gray-300 hover:text-esport-purple py-2 text-sm font-medium transition-colors">FAQ</a>
+            @auth
+            <a href="{{ url('/dashboard') }}" class="block text-center text-white bg-gradient-to-r from-esport-blue to-esport-purple rounded-lg py-2 text-sm font-bold">Dashboard</a>
+            @else
+            <a href="{{ route('login') }}" class="block text-center text-white border border-esport-blue rounded-lg py-2 text-sm">Log in</a>
+            <a href="{{ route('register') }}" class="block text-center text-white bg-esport-blue rounded-lg py-2 text-sm font-bold">Daftar Sekarang</a>
+            @endauth
+        </div>
+    </div>
+
     <!-- Hero Section -->
     <div class="relative pt-32 pb-20 sm:pt-40 sm:pb-24 hero-pattern min-h-screen flex items-center">
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -71,13 +96,40 @@
             <p class="mt-4 max-w-2xl text-xl text-gray-300 mx-auto">
                 Buktikan kehebatan timmu di turnamen Mobile Legends terbesar tahun ini. Rebut total hadiah puluhan juta rupiah dan jadilah legenda!
             </p>
-            <div class="mt-10 flex justify-center gap-4">
+            <div class="mt-10 flex justify-center gap-4 flex-wrap">
                 <a href="{{ route('register') }}" class="px-8 py-4 text-lg font-bold rounded-full text-white bg-gradient-to-r from-esport-blue to-esport-purple hover:from-blue-600 hover:to-purple-600 bg-glow-blue transition-all transform hover:scale-105 esport-font uppercase tracking-wider">
                     Daftar Sekarang
                 </a>
                 <a href="#about" class="px-8 py-4 text-lg font-bold rounded-full text-white border-2 border-esport-purple hover:bg-esport-purple/20 transition-all esport-font uppercase tracking-wider">
                     Pelajari Lebih Lanjut
                 </a>
+            </div>
+
+            <!-- Stats & Countdown -->
+            <div class="mt-12 flex flex-wrap justify-center gap-8">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-esport-blue esport-font">{{ App\Models\Team::count() }}</div>
+                    <div class="text-sm text-gray-400 mt-1">Tim Terdaftar</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-esport-purple esport-font">{{ App\Models\Team::where('status', 'Diterima')->count() }}</div>
+                    <div class="text-sm text-gray-400 mt-1">Tim Terverifikasi</div>
+                </div>
+                @php
+                    $settings = App\Models\TournamentSetting::find(1);
+                    $endDate = $settings ? $settings->registration_end_date : null;
+                @endphp
+                @if($endDate)
+                <div class="text-center" id="countdown">
+                    <div class="text-3xl font-bold text-yellow-400 esport-font">
+                        <span id="countdown-days">0</span><span class="text-sm">d</span>
+                        <span id="countdown-hours">0</span><span class="text-sm">h</span>
+                        <span id="countdown-mins">0</span><span class="text-sm">m</span>
+                        <span id="countdown-secs">0</span><span class="text-sm">s</span>
+                    </div>
+                    <div class="text-sm text-gray-400 mt-1">Pendaftaran Ditutup</div>
+                </div>
+                @endif
             </div>
         </div>
         
@@ -288,5 +340,38 @@
             </div>
         </div>
     </footer>
+
+    <script>
+    function toggleMobileMenu() {
+        const menu = document.getElementById('mobile-menu');
+        menu.classList.toggle('hidden');
+    }
+
+    @if($endDate)
+    // Countdown Timer
+    const endDate = new Date('{{ $endDate }}').getTime();
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const diff = endDate - now;
+        if (diff <= 0) {
+            document.getElementById('countdown-days').textContent = '0';
+            document.getElementById('countdown-hours').textContent = '0';
+            document.getElementById('countdown-mins').textContent = '0';
+            document.getElementById('countdown-secs').textContent = '0';
+            return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const secs = Math.floor((diff % (1000 * 60)) / 1000);
+        document.getElementById('countdown-days').textContent = days;
+        document.getElementById('countdown-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('countdown-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('countdown-secs').textContent = String(secs).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    @endif
+    </script>
 </body>
 </html>
