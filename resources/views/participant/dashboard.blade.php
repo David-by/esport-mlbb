@@ -5,6 +5,29 @@
     <h2 class="text-2xl font-bold text-white esport-font">Halo, {{ Auth::user()->name }}!</h2>
 </div>
 
+@if(session('success'))
+<div class="p-4 mb-4 text-sm text-green-800 rounded-lg bg-green-50 dark:bg-gray-800 dark:text-green-400" role="alert">
+    {{ session('success') }}
+</div>
+@endif
+
+@if(session('error'))
+<div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400" role="alert">
+    {{ session('error') }}
+</div>
+@endif
+
+@if($errors->any())
+<div class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 dark:bg-gray-800 dark:text-red-400" role="alert">
+    <span class="font-medium">Gagal mengunggah laporan hasil:</span>
+    <ul class="mt-1 list-disc list-inside text-xs">
+        @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
 @if(!$team)
 <div class="p-4 mb-6 text-sm text-yellow-800 rounded-lg bg-yellow-50 dark:bg-gray-800 dark:text-yellow-300" role="alert">
   <span class="font-medium">Perhatian!</span> Anda belum melengkapi profil tim. Silakan lengkapi profil tim Anda di menu Profil & Anggota Tim.
@@ -123,6 +146,71 @@
                     <p>📅 {{ \Carbon\Carbon::parse($nextMatch->match_date)->format('d M Y') }}</p>
                     <p>⏰ {{ $nextMatch->match_time }} WIB</p>
                 </div>
+                @if($team && ($nextMatch->team_a_id == $team->id || $nextMatch->team_b_id == $team->id))
+                    <div class="mt-4">
+                        @if($nextMatch->report_status === 'Menunggu Verifikasi')
+                            <span class="text-xs bg-yellow-900/50 text-yellow-400 border border-yellow-800 px-3 py-1.5 rounded">Laporan Menunggu Verifikasi</span>
+                        @elseif($nextMatch->report_status === 'Ditolak')
+                            <button type="button" data-modal-target="report-modal-{{ $nextMatch->id }}" data-modal-toggle="report-modal-{{ $nextMatch->id }}" class="text-xs bg-red-600 hover:bg-red-700 text-white font-medium rounded px-3 py-1.5">
+                                Gagal/Re-upload Hasil
+                            </button>
+                        @else
+                            <button type="button" data-modal-target="report-modal-{{ $nextMatch->id }}" data-modal-toggle="report-modal-{{ $nextMatch->id }}" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium rounded px-3 py-1.5">
+                                Laporkan Hasil
+                            </button>
+                        @endif
+                    </div>
+
+                    @if($nextMatch->report_status !== 'Menunggu Verifikasi')
+                    <!-- Report Modal for Next Match -->
+                    <div id="report-modal-{{ $nextMatch->id }}" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                        <div class="relative p-4 w-full max-w-lg max-h-full">
+                            <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                                <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Laporkan Hasil Pertandingan</h3>
+                                    <button type="button" class="end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="report-modal-{{ $nextMatch->id }}">
+                                        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/></svg>
+                                        <span class="sr-only">Tutup</span>
+                                    </button>
+                                </div>
+                                <div class="p-4 md:p-5 text-left">
+                                    <form action="{{ route('matches.report', $nextMatch->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                                        @csrf
+                                        @if($nextMatch->report_status === 'Ditolak')
+                                            <div class="p-3 text-xs text-red-800 rounded bg-red-50 dark:bg-red-900/30 dark:text-red-400 border border-red-800">
+                                                <strong>Laporan Sebelumnya Ditolak.</strong> Silakan isi data dengan benar dan upload ulang bukti yang valid.
+                                            </div>
+                                        @endif
+                                        <div class="grid grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block mb-2 text-sm font-medium text-white">Skor {{ $nextMatch->teamA->name }}</label>
+                                                <input type="number" name="temp_team_a_score" min="0" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                            </div>
+                                            <div>
+                                                <label class="block mb-2 text-sm font-medium text-white">Skor {{ $nextMatch->teamB->name }}</label>
+                                                <input type="number" name="temp_team_b_score" min="0" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block mb-2 text-sm font-medium text-white">Pemenang</label>
+                                            <select name="temp_winner_team_id" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                                <option value="">Pilih Pemenang</option>
+                                                <option value="{{ $nextMatch->team_a_id }}">{{ $nextMatch->teamA->name }}</option>
+                                                <option value="{{ $nextMatch->team_b_id }}">{{ $nextMatch->teamB->name }}</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block mb-2 text-sm font-medium text-white">Bukti Screenshot Match (Max: 2MB)</label>
+                                            <input type="file" name="bukti_match" accept="image/*" required class="block w-full text-sm text-gray-300 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-600 dark:border-gray-500">
+                                        </div>
+                                        <button type="submit" class="w-full text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Kirim Laporan</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                @endif
             </div>
         @else
             <div class="flex flex-col items-center justify-center p-8 h-48 bg-gray-900 rounded-lg border border-gray-700 border-dashed text-gray-500">
@@ -153,10 +241,76 @@
                             <span class="text-sm font-medium {{ $match->winner_team_id == $match->team_b_id ? 'text-green-400' : 'text-white' }}">{{ $match->teamB->name ?? 'TBD' }}</span>
                         </div>
                     </div>
-                    <span class="text-xs px-2 py-1 rounded {{ $match->status == 'Selesai' ? 'bg-green-900 text-green-300' : ($match->status == 'Sedang Berlangsung' ? 'bg-blue-900 text-blue-300' : 'bg-yellow-900 text-yellow-300') }}">
-                        {{ $match->status }}
-                    </span>
+                    <div class="flex items-center gap-2">
+                        @if($match->status != 'Selesai' && $team && ($match->team_a_id == $team->id || $match->team_b_id == $team->id))
+                            @if($match->report_status === 'Menunggu Verifikasi')
+                                <span class="text-xs bg-yellow-900/50 text-yellow-400 border border-yellow-800 px-2 py-1 rounded">Menunggu Verifikasi</span>
+                            @elseif($match->report_status === 'Ditolak')
+                                <button type="button" data-modal-target="report-modal-{{ $match->id }}" data-modal-toggle="report-modal-{{ $match->id }}" class="text-xs bg-red-600 hover:bg-red-700 text-white font-medium rounded px-2.5 py-1">
+                                    Gagal/Re-upload
+                                </button>
+                            @else
+                                <button type="button" data-modal-target="report-modal-{{ $match->id }}" data-modal-toggle="report-modal-{{ $match->id }}" class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-medium rounded px-2.5 py-1">
+                                    Laporkan
+                                </button>
+                            @endif
+                        @else
+                            <span class="text-xs px-2 py-1 rounded {{ $match->status == 'Selesai' ? 'bg-green-900 text-green-300' : ($match->status == 'Sedang Berlangsung' ? 'bg-blue-900 text-blue-300' : 'bg-yellow-900 text-yellow-300') }}">
+                                {{ $match->status }}
+                            </span>
+                        @endif
+                    </div>
                 </div>
+
+                @if($match->status != 'Selesai' && $team && ($match->team_a_id == $team->id || $match->team_b_id == $team->id) && $match->report_status !== 'Menunggu Verifikasi')
+                <!-- Report Modal -->
+                <div id="report-modal-{{ $match->id }}" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                    <div class="relative p-4 w-full max-w-lg max-h-full">
+                        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Laporkan Hasil Pertandingan</h3>
+                                <button type="button" class="end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="report-modal-{{ $match->id }}">
+                                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/></svg>
+                                    <span class="sr-only">Tutup</span>
+                                </button>
+                            </div>
+                            <div class="p-4 md:p-5 text-left">
+                                <form action="{{ route('matches.report', $match->id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                                    @csrf
+                                    @if($match->report_status === 'Ditolak')
+                                        <div class="p-3 text-xs text-red-800 rounded bg-red-50 dark:bg-red-900/30 dark:text-red-400 border border-red-800">
+                                            <strong>Laporan Sebelumnya Ditolak.</strong> Silakan isi data dengan benar dan upload ulang bukti yang valid.
+                                        </div>
+                                    @endif
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div>
+                                            <label class="block mb-2 text-sm font-medium text-white">Skor {{ $match->teamA->name }}</label>
+                                            <input type="number" name="temp_team_a_score" min="0" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                        </div>
+                                        <div>
+                                            <label class="block mb-2 text-sm font-medium text-white">Skor {{ $match->teamB->name }}</label>
+                                            <input type="number" name="temp_team_b_score" min="0" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block mb-2 text-sm font-medium text-white">Pemenang</label>
+                                        <select name="temp_winner_team_id" required class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-600 dark:border-gray-500 dark:text-white">
+                                            <option value="">Pilih Pemenang</option>
+                                            <option value="{{ $match->team_a_id }}">{{ $match->teamA->name }}</option>
+                                            <option value="{{ $match->team_b_id }}">{{ $match->teamB->name }}</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block mb-2 text-sm font-medium text-white">Bukti Screenshot Match (Max: 2MB)</label>
+                                        <input type="file" name="bukti_match" accept="image/*" required class="block w-full text-sm text-gray-300 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-600 dark:border-gray-500">
+                                    </div>
+                                    <button type="submit" class="w-full text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center">Kirim Laporan</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
                 @endforeach
             </div>
         @else

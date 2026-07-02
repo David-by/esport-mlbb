@@ -52,15 +52,28 @@
                     </td>
                     <td class="px-6 py-4">
                         @if($m->status === 'Belum Dimulai')
-                            <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded">{{ $m->status }}</span>
+                            <span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded block w-max mb-1">{{ $m->status }}</span>
                         @elseif($m->status === 'Sedang Berlangsung')
-                            <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded">{{ $m->status }}</span>
+                            <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded block w-max mb-1">{{ $m->status }}</span>
                         @else
-                            <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded">{{ $m->status }}</span>
+                            <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded block w-max mb-1">{{ $m->status }}</span>
+                        @endif
+
+                        @if($m->report_status === 'Menunggu Verifikasi')
+                            <span class="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded block w-max mt-1">Laporan Baru</span>
+                        @elseif($m->report_status === 'Ditolak')
+                            <span class="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded block w-max mt-1">Laporan Ditolak</span>
+                        @elseif($m->report_status === 'Disetujui')
+                            <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded block w-max mt-1">Laporan Disetujui</span>
                         @endif
                     </td>
                     <td class="px-6 py-4">
-                        <div class="flex space-x-2">
+                        <div class="flex space-x-2 flex-wrap gap-y-1">
+                            @if($m->report_status === 'Menunggu Verifikasi')
+                                <button type="button" data-modal-target="verify-modal-{{ $m->id }}" data-modal-toggle="verify-modal-{{ $m->id }}" class="font-medium text-purple-600 hover:underline mr-2">Verifikasi</button>
+                            @elseif($m->report_status && $m->report_status !== 'Belum Dilaporkan')
+                                <button type="button" data-modal-target="verify-modal-{{ $m->id }}" data-modal-toggle="verify-modal-{{ $m->id }}" class="font-medium text-blue-500 hover:underline mr-2">Lihat Bukti</button>
+                            @endif
                             <button type="button" data-modal-target="edit-modal-{{ $m->id }}" data-modal-toggle="edit-modal-{{ $m->id }}" class="font-medium text-blue-600 hover:underline">Edit</button>
                             <form action="{{ route('admin.matches.destroy', $m->id) }}" method="POST" class="delete-form">
                                 @csrf
@@ -70,6 +83,86 @@
                         </div>
                     </td>
                 </tr>
+
+                @if($m->report_status && $m->report_status !== 'Belum Dilaporkan')
+                <!-- Verify Modal -->
+                <div id="verify-modal-{{ $m->id }}" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">
+                    <div class="relative p-4 w-full max-w-lg max-h-full">
+                        <div class="relative bg-white rounded-lg shadow dark:bg-gray-700">
+                            <div class="flex items-center justify-between p-4 md:p-5 border-b rounded-t dark:border-gray-600">
+                                <h3 class="text-xl font-semibold text-gray-900 dark:text-white">Verifikasi Laporan Pertandingan</h3>
+                                <button type="button" class="end-2.5 text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 ms-auto inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white" data-modal-hide="verify-modal-{{ $m->id }}">
+                                    <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/></svg>
+                                    <span class="sr-only">Tutup</span>
+                                </button>
+                            </div>
+                            <div class="p-4 md:p-5">
+                                <div class="space-y-4 text-left">
+                                    <div class="bg-gray-800 p-4 rounded-lg border border-gray-600 text-white">
+                                        <h4 class="font-bold text-blue-400 mb-2">Hasil yang Dilaporkan Peserta:</h4>
+                                        <div class="grid grid-cols-2 gap-4 text-center my-2">
+                                            <div>
+                                                <span class="block text-xs text-gray-400">Skor {{ $m->teamA->name }}</span>
+                                                <span class="text-xl font-bold">{{ $m->temp_team_a_score }}</span>
+                                            </div>
+                                            <div>
+                                                <span class="block text-xs text-gray-400">Skor {{ $m->teamB->name }}</span>
+                                                <span class="text-xl font-bold">{{ $m->temp_team_b_score }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 text-sm">
+                                            <strong>Klaim Pemenang:</strong> 
+                                            <span class="text-green-400 font-bold">
+                                                @if($m->temp_winner_team_id == $m->team_a_id)
+                                                    {{ $m->teamA->name }}
+                                                @elseif($m->temp_winner_team_id == $m->team_b_id)
+                                                    {{ $m->teamB->name }}
+                                                @else
+                                                    -
+                                                @endif
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                         <label class="block mb-2 text-sm font-medium text-white">Bukti Screenshot:</label>
+                                         @if($m->bukti_match)
+                                             <div class="block border border-gray-600 rounded-lg overflow-hidden bg-gray-800 p-2">
+                                                 <img src="{{ asset('storage/' . $m->bukti_match) }}" alt="Bukti Hasil Match" class="max-h-96 mx-auto object-contain rounded">
+                                             </div>
+                                        @else
+                                            <p class="text-xs text-red-500">Tidak ada gambar bukti yang diunggah.</p>
+                                        @endif
+                                    </div>
+
+                                     @if($m->report_status === 'Menunggu Verifikasi')
+                                         <div class="flex gap-4 pt-2">
+                                             <form action="{{ route('admin.matches.verify', $m->id) }}" method="POST" class="w-1/2">
+                                                 @csrf
+                                                 <input type="hidden" name="status" value="Disetujui">
+                                                 <button type="submit" class="w-full text-white bg-green-600 hover:bg-green-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center" style="background-color: #16a34a;">Setujui Hasil</button>
+                                             </form>
+                                             <form action="{{ route('admin.matches.verify', $m->id) }}" method="POST" class="w-1/2">
+                                                 @csrf
+                                                 <input type="hidden" name="status" value="Ditolak">
+                                                 <button type="submit" class="w-full text-white bg-red-600 hover:bg-red-700 font-medium rounded-lg text-sm px-5 py-2.5 text-center" style="background-color: #dc2626;">Tolak Laporan</button>
+                                             </form>
+                                         </div>
+                                     @else
+                                         <div class="text-center pt-2">
+                                             @if($m->report_status === 'Disetujui')
+                                                 <span class="inline-block bg-green-900/50 text-green-400 border border-green-800 px-4 py-2 rounded-lg font-bold text-sm w-full">Laporan Telah Disetujui</span>
+                                             @elseif($m->report_status === 'Ditolak')
+                                                 <span class="inline-block bg-red-900/50 text-red-400 border border-red-800 px-4 py-2 rounded-lg font-bold text-sm w-full">Laporan Telah Ditolak</span>
+                                             @endif
+                                         </div>
+                                     @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                @endif
 
                 <!-- Edit Modal -->
                 <div id="edit-modal-{{ $m->id }}" tabindex="-1" aria-hidden="true" class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-[calc(100%-1rem)] max-h-full">

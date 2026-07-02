@@ -20,6 +20,7 @@ class DashboardController extends Controller
         $totalAnnouncements = Announcement::count();
         $rejectedTeams = Team::where('status', 'Ditolak')->count();
         $pendingTeams = Team::where('status', 'Menunggu Verifikasi')->count();
+        $pendingMatchReports = TournamentMatch::where('report_status', 'Menunggu Verifikasi')->count();
 
         // Real chart data - last 7 days registrations
         $chartLabels = [];
@@ -37,7 +38,8 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'totalTeams', 'verifiedTeams', 'pendingPayments', 'totalMatches',
-            'totalAnnouncements', 'rejectedTeams', 'pendingTeams', 'chartData'
+            'totalAnnouncements', 'rejectedTeams', 'pendingTeams', 'chartData',
+            'pendingMatchReports'
         ));
     }
 }

@@ -62,4 +62,29 @@ class MatchController extends Controller
         $match->delete();
         return back()->with('success', 'Jadwal pertandingan berhasil dihapus.');
     }
+
+    public function verifyReport(Request $request, TournamentMatch $match)
+    {
+        $request->validate([
+            'status' => 'required|in:Disetujui,Ditolak',
+        ]);
+
+        if ($request->status === 'Disetujui') {
+            $match->update([
+                'team_a_score' => $match->temp_team_a_score,
+                'team_b_score' => $match->temp_team_b_score,
+                'winner_team_id' => $match->temp_winner_team_id,
+                'status' => 'Selesai',
+                'report_status' => 'Disetujui'
+            ]);
+            $msg = 'Laporan hasil pertandingan berhasil disetujui.';
+        } else {
+            $match->update([
+                'report_status' => 'Ditolak'
+            ]);
+            $msg = 'Laporan hasil pertandingan telah ditolak.';
+        }
+
+        return back()->with('success', $msg);
+    }
 }
